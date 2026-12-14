@@ -145,6 +145,7 @@ add_subdirectory(${EXTERNAL_DIR}/printf)
 # Embedded macros(defines)
 target_compile_definitions(${EXECUTABLE} PRIVATE
     USE_HAL_DRIVER
+    USE_FULL_LL_DRIVER
     STM32_THREAD_SAFE_STRATEGY=4
     $<$<CONFIG:DEBUG>:DEBUG>
     BOOTLOADER_BUILD_DATE="${BUILD_DATE}"

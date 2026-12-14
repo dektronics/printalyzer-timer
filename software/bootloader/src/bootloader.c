@@ -1,5 +1,6 @@
 #include "bootloader.h"
 
+#include <stm32f4xx_ll_rcc.h>
 #include <machine/endian.h>
 #include <stdio.h>
 
@@ -298,7 +299,7 @@ __USED __attribute__((optimize("O0"))) void bootloader_jump_to_application(void)
     jump_function_t jump = (jump_function_t)jump_address;
 
     /* De-initialize the clock and peripherals */
-    HAL_RCC_DeInit();
+    LL_RCC_DeInit();
     HAL_DeInit();
 
     /* Stop the SysTick */
