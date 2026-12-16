@@ -442,7 +442,6 @@ static int usbh_hub_connect(struct usbh_hubport *hport, uint8_t intf)
         return -USB_ERR_NOMEM;
     }
     usb_osal_timer_start(hub->int_timer);
-    usbh_hub_run(hub); /* (DK) */
     return 0;
 }
 
@@ -470,7 +469,6 @@ static int usbh_hub_disconnect(struct usbh_hubport *hport, uint8_t intf)
 
         if (hport->config.intf[intf].devname[0] != '\0') {
             USB_LOG_INFO("Unregister HUB Class:%s\r\n", hport->config.intf[intf].devname);
-            usbh_hub_stop(hub); /* (DK) */
         }
 
         usbh_hub_class_free(hub);
@@ -817,14 +815,6 @@ int usbh_hub_deinitialize(struct usbh_bus *bus)
     bus->event_handler(bus->busid, USB_HUB_INDEX_ANY, USB_HUB_PORT_ANY, USB_INTERFACE_ANY, USBH_EVENT_DEINIT);
 
     return 0;
-}
-
-__WEAK void usbh_hub_run(struct usbh_hub *hub) /* (DK) */
-{
-}
-
-__WEAK void usbh_hub_stop(struct usbh_hub *hub) /* (DK) */
-{
 }
 
 #if CONFIG_USBHOST_MAX_EXTHUBS > 0
