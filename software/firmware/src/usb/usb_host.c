@@ -265,11 +265,6 @@ HAL_StatusTypeDef smbus_master_block_write(
     return HAL_OK;
 }
 
-void usb_hc_sof(struct usbh_bus *bus)
-{
-    sof_timer++;
-}
-
 void sof_watchdog_timer_callback(TimerHandle_t xTimer)
 {
     uint32_t ticks = osKernelGetTickCount();
@@ -318,7 +313,7 @@ void usbh_event_handler(uint8_t busid, uint8_t hub_index, uint8_t hub_port, uint
         log_d("USBH_EVENT_ERROR");
         break;
     case USBH_EVENT_SOF:
-        log_d("USBH_EVENT_SOF");
+        /* log_d("USBH_EVENT_SOF"); */
         break;
     case USBH_EVENT_DEVICE_RESET:
         log_d("USBH_EVENT_DEVICE_RESET (hub_index=%d, hub_port=%d)", hub_index, hub_port);
@@ -365,7 +360,9 @@ void usbh_event_handler(uint8_t busid, uint8_t hub_index, uint8_t hub_port, uint
     }
 #endif
 
-    if (event == USBH_EVENT_INTERFACE_START) {
+    if (event == USBH_EVENT_SOF) {
+        sof_timer++;
+    } else if (event == USBH_EVENT_INTERFACE_START) {
         const struct usbh_hubport *hport = usbh_find_hubport(busid, hub_index, hub_port);
         if (hport && hport->self) {
             struct usbh_hub *hub = hport->self;

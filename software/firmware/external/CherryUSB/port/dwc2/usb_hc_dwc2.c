@@ -667,11 +667,6 @@ __WEAK void usb_hc_low_level_deinit(struct usbh_bus *bus)
     (void)bus;
 }
 
-__WEAK void usb_hc_sof(struct usbh_bus *bus) /* (DK) */
-{
-    (void)bus;
-}
-
 int usb_hc_init(struct usbh_bus *bus)
 {
     int ret;
@@ -1542,7 +1537,7 @@ void USBH_IRQHandler(uint8_t busid)
             USB_OTG_GLB->GINTSTS = USB_OTG_GINTSTS_DISCINT;
         }
         if (gint_status & USB_OTG_GINTSTS_SOF) { /* (DK) SOF interrupt handling */
-            usb_hc_sof(bus);
+            bus->event_handler(bus->busid, USB_HUB_INDEX_ANY, USB_HUB_PORT_ANY, USB_INTERFACE_ANY, USBH_EVENT_SOF);
             USB_OTG_GLB->GINTSTS = USB_OTG_GINTSTS_SOF;
         }
         if (gint_status & USB_OTG_GINTSTS_HCINT) {
