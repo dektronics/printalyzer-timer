@@ -17,11 +17,19 @@
 #include "hpm_gpio_drv.h"
 #include "shell.h"
 #include "usbh_core.h"
+#include "usbh_serial.h"
+#include "usbh_hid.h"
 #include "lwip/tcpip.h"
 #ifdef CONFIG_USB_EHCI_ISO
 #include "usbh_uvc_stream.h"
 #include "usbh_uac_stream.h"
 #endif
+
+#define CONFIG_TEST_USBH_SERIAL
+#define CONFIG_TEST_USBH_HID
+#define CONFIG_TEST_USBH_MSC
+
+#include "demo/usb_host.c"
 
 SDK_DECLARE_EXT_ISR_M(BOARD_CONSOLE_UART_IRQ, shell_uart_isr)
 
@@ -47,8 +55,9 @@ int main(void)
 
     uvc2lcd_init();
 #endif
+
 #ifndef CONFIG_USB_OTG_ENABLE
-    usbh_initialize(0, CONFIG_HPM_USBH_BASE);
+    usbh_initialize(0, CONFIG_HPM_USBH_BASE, NULL);
 #else
     extern void cdc_acm_otg_init(uint8_t busid, uintptr_t reg_base);
     cdc_acm_otg_init(0, CONFIG_HPM_USBH_BASE);
@@ -115,7 +124,24 @@ static void task_start(void *param)
 }
 
 CSH_CMD_EXPORT(lsusb, );
+CSH_CMD_EXPORT(lshid, );
+CSH_CMD_EXPORT(usbh_serial, );
 
+int usbh_init(int argc, char **argv)
+{
+    usbh_initialize(0, CONFIG_HPM_USBH_BASE, NULL);
+    return 0;
+}
+
+CSH_CMD_EXPORT(usbh_init, usbh_init);
+
+int usbh_deinit(int argc, char **argv)
+{
+    usbh_deinitialize(0);
+    return 0;
+}
+
+CSH_CMD_EXPORT(usbh_deinit, usbh_deinit);
 #ifdef CONFIG_USB_EHCI_ISO
 // clang-format off
 USB_NOCACHE_RAM_SECTION USB_MEM_ALIGNX uint8_t src_buffer[1024 * 10];
