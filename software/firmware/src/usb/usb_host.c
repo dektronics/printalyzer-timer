@@ -35,9 +35,11 @@ static const osMutexAttr_t usb_attach_mutex_attributes = {
     .name = "usb_attach_mutex"
 };
 
-volatile bool internal_hub_attached = false;
-volatile uint32_t sof_timer = 0;
+static volatile bool internal_hub_attached = false;
+static volatile uint8_t internal_hub_parent_hub_index = UINT8_MAX;
+static volatile uint8_t internal_hub_parent_hub_port = UINT8_MAX;
 
+static volatile uint32_t sof_timer = 0;
 static TimerHandle_t sof_watchdog_timer = NULL;
 
 typedef enum {
@@ -47,9 +49,9 @@ typedef enum {
     SOF_WATCHDOG_TIMEOUT
 } sof_watchdog_state_t;
 
-sof_watchdog_state_t sof_watchdog_state = SOF_WATCHDOG_INIT;
-uint32_t sof_watchdog_ticks = 0;
-uint32_t sof_watchdog_last_value = 0;
+static sof_watchdog_state_t sof_watchdog_state = SOF_WATCHDOG_INIT;
+static uint32_t sof_watchdog_ticks = 0;
+static uint32_t sof_watchdog_last_value = 0;
 
 typedef enum {
     HID_DEVICE_UNKNOWN = 0,
@@ -68,11 +70,14 @@ static HAL_StatusTypeDef smbus_master_block_write(
     const uint8_t *data, uint8_t len);
 
 static void sof_watchdog_timer_callback(TimerHandle_t xTimer);
+static void usbh_event_handler(uint8_t busid, uint8_t hub_index, uint8_t hub_port, uint8_t intf, uint8_t event);
 
 static hid_device_type_t usbh_hid_check_device_type(const struct usbh_hid *hid_class);
 
 bool usb_host_init()
 {
+    log_i("Initializing CherryUSB %s", CHERRYUSB_VERSION_STR);
+
     /* Make sure the USB2422 hub is in reset, and the VBUS signal is low */
     HAL_GPIO_WritePin(GPIOB, USB_HUB_RESET_Pin|USB_DRIVE_VBUS_Pin, GPIO_PIN_RESET);
 
@@ -110,7 +115,7 @@ bool usb_host_init()
      * May need to modify this library function so the error code
      * is actually returned. It isn't, so not handling it.
      */
-    usbh_initialize(0, USB_OTG_HS_PERIPH_BASE);
+    usbh_initialize(0, USB_OTG_HS_PERIPH_BASE, usbh_event_handler);
 
     log_i("USB stack initialized");
 
@@ -305,19 +310,81 @@ void sof_watchdog_timer_callback(TimerHandle_t xTimer)
     sof_watchdog_last_value = sof_timer;
 }
 
-void usbh_hub_run(struct usbh_hub *hub)
+void usbh_event_handler(uint8_t busid, uint8_t hub_index, uint8_t hub_port, uint8_t intf, uint8_t event)
 {
-    if (!hub->is_roothub && hub->parent->parent->is_roothub) {
-        log_d("Internal hub attached");
-        internal_hub_attached = true;
+#if 0
+    switch (event) {
+    case USBH_EVENT_ERROR:
+        log_d("USBH_EVENT_ERROR");
+        break;
+    case USBH_EVENT_SOF:
+        log_d("USBH_EVENT_SOF");
+        break;
+    case USBH_EVENT_DEVICE_RESET:
+        log_d("USBH_EVENT_DEVICE_RESET (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_DEVICE_CONNECTED:
+        log_d("USBH_EVENT_DEVICE_CONNECTED (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_DEVICE_DISCONNECTED:
+        log_d("USBH_EVENT_DEVICE_DISCONNECTED (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_DEVICE_CONFIGURED:
+        log_d("USBH_EVENT_DEVICE_CONFIGURED (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_DEVICE_WAKEUP:
+        log_d("USBH_EVENT_DEVICE_WAKEUP (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_DEVICE_SUSPEND:
+        log_d("USBH_EVENT_DEVICE_SUSPEND (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_DEVICE_RESUME:
+        log_d("USBH_EVENT_DEVICE_RESUME (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_INTERFACE_UNSUPPORTED:
+        log_d("USBH_EVENT_INTERFACE_UNSUPPORTED (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_INTERFACE_START:
+        log_d("USBH_EVENT_INTERFACE_START (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_INTERFACE_STOP:
+        log_d("USBH_EVENT_INTERFACE_STOP (hub_index=%d, hub_port=%d)", hub_index, hub_port);
+        break;
+    case USBH_EVENT_INIT:
+        log_d("USBH_EVENT_INIT");
+        break;
+    case USBH_EVENT_DEINIT:
+        log_d("USBH_EVENT_DEINIT");
+        break;
+    case USBH_EVENT_UNKNOWN:
+        log_d("USBH_EVENT_UNKNOWN");
+        break;
+    default:
+        log_d("USBH_EVENT_%d", event);
+        break;
     }
-}
+#endif
 
-void usbh_hub_stop(struct usbh_hub *hub)
-{
-    if (!hub->is_roothub && hub->parent->parent->is_roothub) {
-        log_d("Internal hub detached");
-        internal_hub_attached = false;
+    if (event == USBH_EVENT_INTERFACE_START) {
+        const struct usbh_hubport *hport = usbh_find_hubport(busid, hub_index, hub_port);
+        if (hport && hport->self) {
+            struct usbh_hub *hub = hport->self;
+            if (!hub->is_roothub && hub->parent->parent->is_roothub) {
+                log_d("Internal hub attached");
+                internal_hub_parent_hub_index = hub_index;
+                internal_hub_parent_hub_port = hub_port;
+                internal_hub_attached = true;
+            }
+        }
+    } else if (event == USBH_EVENT_INTERFACE_STOP) {
+        if (internal_hub_attached
+            && hub_index == internal_hub_parent_hub_index
+            && hub_port == internal_hub_parent_hub_port) {
+            log_d("Internal hub detached");
+            internal_hub_parent_hub_index = UINT8_MAX;
+            internal_hub_parent_hub_port = UINT8_MAX;
+            internal_hub_attached = false;
+        }
     }
 }
 
