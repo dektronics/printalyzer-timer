@@ -268,6 +268,11 @@ void usbh_hid_keyboard_control_attach(struct usbh_hid *hid_class)
         return;
     }
 
+    ret = usbh_hid_set_idle(hid_class, 0, 0);
+    if (ret < 0) {
+        log_d("usbh_hid_set_idle error: %d", ret);
+    }
+
     /* Set an initial report to clear any leftover state */
     ret = hid_keyboard_set_report(hid_class, HID_REPORT_OUTPUT, 0x00, &initial_report_state, 1);
     if (ret < 0) {
