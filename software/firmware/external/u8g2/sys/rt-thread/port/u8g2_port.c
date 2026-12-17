@@ -9,7 +9,7 @@ static struct rt_i2c_bus_device *i2c_bus = RT_NULL;
 
 #if defined U8G2_USE_HW_SPI
 static struct rt_spi_device u8g2_spi_dev;
-
+#endif
 
 static inline void u8g2_port_pin_mode(uint8_t pin, rt_uint8_t mode)
 {
@@ -37,6 +37,7 @@ static inline int u8g2_port_pin_read(uint8_t pin)
     return 0;
 }
 
+#if defined U8G2_USE_HW_SPI
 int rt_hw_spi_config(uint8_t spi_mode, uint32_t max_hz, uint8_t cs_pin )
 {
     rt_err_t res;
@@ -349,6 +350,7 @@ uint8_t u8x8_byte_rtthread_4wire_hw_spi(u8x8_t *u8x8, uint8_t msg, uint8_t arg_i
             break;
 
         case U8X8_MSG_BYTE_START_TRANSFER:
+            rt_spi_take_bus(&u8g2_spi_dev);
             u8x8_gpio_SetCS(u8x8, u8x8->display_info->chip_enable_level);  
             u8x8->gpio_and_delay_cb(u8x8, U8X8_MSG_DELAY_NANO, u8x8->display_info->post_chip_enable_wait_ns, NULL);
             break;
@@ -356,6 +358,7 @@ uint8_t u8x8_byte_rtthread_4wire_hw_spi(u8x8_t *u8x8, uint8_t msg, uint8_t arg_i
         case U8X8_MSG_BYTE_END_TRANSFER:
             u8x8->gpio_and_delay_cb(u8x8, U8X8_MSG_DELAY_NANO, u8x8->display_info->pre_chip_disable_wait_ns, NULL);
             u8x8_gpio_SetCS(u8x8, u8x8->display_info->chip_disable_level);
+            rt_spi_release_bus(&u8g2_spi_dev);
             break;
 
         default:
