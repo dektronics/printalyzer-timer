@@ -186,6 +186,7 @@ typedef const struct mui_u8g2_u8_min_max_step_struct mui_u8g2_u8_min_max_step_t;
 u8g2_uint_t mui_get_x(mui_t *ui);
 u8g2_uint_t mui_get_y(mui_t *ui);
 u8g2_uint_t mui_get_arg(mui_t *ui);
+char *mui_get_text(mui_t *ui);
 u8g2_t *mui_get_U8g2(mui_t *ui);
 
 void mui_u8g2_draw_button_utf(mui_t *ui, u8g2_uint_t flags, u8g2_uint_t width, u8g2_uint_t padding_h, u8g2_uint_t padding_v, const char *text);
@@ -220,10 +221,12 @@ uint8_t mui_u8g2_btn_back_w2_if(mui_t *ui, uint8_t msg);
 uint8_t mui_u8g2_btn_back_w1_pi(mui_t *ui, uint8_t msg);
 uint8_t mui_u8g2_btn_back_w1_fi(mui_t *ui, uint8_t msg);
 
-
-
-
 uint8_t mui_u8g2_btn_exit_wm_fi(mui_t *ui, uint8_t msg);        /* similar to 'mui_u8g2_btn_goto_wm_fi' but will exit the menu system */
+uint8_t mui_u8g2_btn_exit_wm_if(mui_t *ui, uint8_t msg);
+uint8_t mui_u8g2_btn_exit_w2_fi(mui_t *ui, uint8_t msg);
+uint8_t mui_u8g2_btn_exit_w2_if(mui_t *ui, uint8_t msg);
+uint8_t mui_u8g2_btn_exit_w1_pi(mui_t *ui, uint8_t msg);
+uint8_t mui_u8g2_btn_exit_w1_fi(mui_t *ui, uint8_t msg);
 
 uint8_t mui_u8g2_u8_chkbox_wm_pi(mui_t *ui, uint8_t msg);       /* GIF, MUIF_VARIABLE, MUI_XY */
 uint8_t mui_u8g2_u8_radio_wm_pi(mui_t *ui, uint8_t msg);        /* GIF, MUIF_VARIABLE,MUI_XYAT */

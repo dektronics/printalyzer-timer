@@ -26,15 +26,15 @@
 /* ll_hvline */
 #define U8X8_HVLINE "u8g2_ll_hvline_vertical_top_lsb"
 
-#define COM_4WSPI		0x0001
-#define COM_3WSPI		0x0002
-#define COM_6800		0x0004
-#define COM_8080		0x0008
-#define COM_I2C		0x0010
+#define COM_4WSPI     0x0001
+#define COM_3WSPI		  0x0002
+#define COM_6800		  0x0004
+#define COM_8080		  0x0008
+#define COM_I2C       0x0010
 #define COM_ST7920SPI	0x0020			/* mostly identical to COM_4WSPI, but does not use DC */
-#define COM_UART		0x0040
-#define COM_KS0108	0x0080			/* mostly identical to 6800 mode, but has more chip select lines */
-#define COM_SED1520	0x0100			
+#define COM_UART		  0x0040
+#define COM_KS0108	  0x0080			/* mostly identical to 6800 mode, but has more chip select lines */
+#define COM_SED1520	  0x0100			
 
 struct interface
 {
@@ -470,6 +470,23 @@ struct controller controller_list[] =
       { NULL }
     }
   },  
+
+  {
+    "ch1115", 	11, 	6, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_001", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "88x48" },
+      { NULL }
+    }
+  },
+  {
+    "ch1115", 	11, 	6, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_ssd13xx_fast_i2c", "i2c", COM_I2C,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "88x48" },
+      { NULL }
+    }
+  },
   
   {
     "ssd1306", 	6, 	8, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_001", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080|COM_8080,
@@ -1414,12 +1431,38 @@ struct controller controller_list[] =
     }
   },  
   
+  {
+    "uc1698", 	20, 	20, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_001", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "160x160" },
+      { NULL }
+    }
+  },  
 
+  {
+    "uc1698", 	30, 	8, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_001", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "240x64" },
+      { NULL }
+    }
+  },  
+  
   {
     "st7511", 	40, 	30, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_011", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
     "", /* is_generate_u8g2_class= */ 1,
     {
       { "avd_320x240" },		/* 320x240 */
+      { NULL }
+    }
+  },  
+
+  {
+    "st7511", 	80, 	40, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_011", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "640x320" },
       { NULL }
     }
   },  
@@ -1771,16 +1814,23 @@ struct controller controller_list[] =
     },
   },
 
-#ifdef NOTYETIMPLEMENTED  
   {
-    "st7305", 		24, 	48, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_011", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
+    "st7305", 		21, 	48, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_011", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
     "", /* is_generate_u8g2_class= */ 1,
     {
-      { "186X384" },
+      { "168X384" },    /* https://github.com/olikraus/u8g2/issues/2702 */
       { NULL }
     },
   },
-#endif
+  
+  {
+    "st7305", 		38, 	50, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_011", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "300X400" },    /* https://github.com/olikraus/u8g2/issues/2702 */
+      { NULL }
+    },
+  },
   
   {
     "st7586s", 		48, 	17, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_011", "", COM_4WSPI,
@@ -1806,6 +1856,15 @@ struct controller controller_list[] =
     {
       { "erc240160" },
       { "ymc240160" },
+      { NULL }
+    },
+  },
+
+  {
+    "st7586s", 		30, 	8, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_011", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "pe24064"  },
       { NULL }
     },
   },
@@ -1904,6 +1963,23 @@ struct controller controller_list[] =
     {
       { "jlx256128" },
       { "wo256x128" },
+      { NULL }
+    }
+  },  
+
+  {
+    "st75256", 		16, 	16, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_011", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "128x128" },    /* https://github.com/olikraus/u8g2/issues/2702 */
+      { NULL }
+    },
+  },
+  {  
+    "st75256", 	16, 	16, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_st75256_i2c", "i2c", COM_I2C,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "128x128" },    /* https://github.com/olikraus/u8g2/issues/2702 */
       { NULL }
     }
   },  
@@ -2089,6 +2165,14 @@ struct controller controller_list[] =
       { NULL }
     },
   },
+  {
+    "sbn1661", 		80, 	4, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_001", "", COM_6800,  /* note: this will use the standard 6800 contsructor instead of the above 122x32 LCD */
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "80x32" },
+      { NULL }
+    },
+  },
   
   {
     "ks0108", 		16, 	8, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_001", "", COM_KS0108,
@@ -2103,6 +2187,15 @@ struct controller controller_list[] =
     "", /* is_generate_u8g2_class= */ 1,
     {
       { "erm19264" },
+      { NULL }
+    },
+  },
+
+  {
+    "mt12864k", 	16, 	8, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_ssd13xx_i2c", "i2c", COM_I2C,
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "128x64" },
       { NULL }
     },
   },
@@ -2217,6 +2310,14 @@ struct controller controller_list[] =
     }
   },
   {
+    "t6963", 	16, 	20, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_100", "", COM_8080,
+    "Not tested", /* is_generate_u8g2_class= */ 1,
+    {
+      { "128x160" },
+      { NULL }
+    }
+  },
+  {
     "ssd1320", 	20, 	4, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_001", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
     "", /* is_generate_u8g2_class= */ 1,
     {
@@ -2286,7 +2387,24 @@ struct controller controller_list[] =
       { NULL }
     }
   },
-  
+
+  {
+    "ssd1362z", 	32, 	8, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_001", "", COM_4WSPI,
+    "Requires U8G2_16BIT (see u8g2.h)", /* is_generate_u8g2_class= */ 1,
+    {
+      { "256x64_OEL1M0033WE" },
+      { NULL }
+    }
+  },
+  {
+    "ssd1362z", 	32, 	8, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_ssd13xx_fast_i2c", "i2c", COM_I2C,                // not tested
+    "", /* is_generate_u8g2_class= */ 1,
+    {
+      { "256x64_OEL1M0033WE" },
+      { NULL }
+    }
+  },
+
   {
     "ssd1362", 	32, 	8, 	"u8g2_ll_hvline_vertical_top_lsb", "u8x8_cad_001", "", COM_4WSPI|COM_3WSPI|COM_6800|COM_8080,
     "Requires U8G2_16BIT (see u8g2.h)", /* is_generate_u8g2_class= */ 1,
@@ -2413,6 +2531,22 @@ struct controller controller_list[] =
     "Not tested, might work for RA8835 and SED1335 also", /* is_generate_u8g2_class= */ 1,
     {
       { "320x200" },
+      { NULL }
+    }
+  },
+  {
+    "ra8835", 	40, 	20, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_100", "", COM_6800|COM_8080,
+    "not tested", /* is_generate_u8g2_class= */ 1,
+    {
+      { "320x160" },
+      { NULL }
+    }
+  },
+  {
+    "sed1330", 	40, 	20, 	"u8g2_ll_hvline_horizontal_right_lsb", "u8x8_cad_100", "", COM_6800|COM_8080,
+    "Not tested, might work for RA8835 and SED1335 also", /* is_generate_u8g2_class= */ 1,
+    {
+      { "320x160" },
       { NULL }
     }
   },
@@ -3491,4 +3625,3 @@ int main(void)
 
   return 0;
 }
-

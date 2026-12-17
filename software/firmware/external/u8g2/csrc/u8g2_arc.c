@@ -40,6 +40,12 @@
 
 static void u8g2_draw_arc(u8g2_t *u8g2, u8g2_uint_t x0, u8g2_uint_t y0, u8g2_uint_t rad, uint8_t start, uint8_t end)
 {
+  if ( rad == 0 )
+  {
+    u8g2_DrawPixel(u8g2, x0, y0);
+    return;
+  }
+
   // Manage angle inputs
   uint8_t full = (start == end);
   uint8_t inverted = (start > end);
@@ -75,7 +81,7 @@ static void u8g2_draw_arc(u8g2_t *u8g2, u8g2_uint_t x0, u8g2_uint_t y0, u8g2_uin
       d = d - 2 * x - 1;
       x = x + 1;
     }
-    else if (d < 2 * (rad - y))
+    else if (d < 2 * ((u8g2_int_t)rad - y))
     {
       d = d + 2 * y - 1;
       y = y - 1;

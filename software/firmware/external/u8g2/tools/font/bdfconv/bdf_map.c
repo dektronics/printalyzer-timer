@@ -171,13 +171,14 @@ static void get_range(const char **s)
 
 static void map_cmd(const char **s)
 {
+  is_exclude = 0;
+  is_kern_exclude = 0;
+
   if ( **s == '*' )
   {
     range_from = 32;
     range_to = 255;
     map_to = 32;
-    is_exclude = 0;
-    is_kern_exclude = 0;
     
     (*s)++;
     skip_space(s);
@@ -203,7 +204,6 @@ static void map_cmd(const char **s)
   }
   else 
   {
-    is_exclude = 0;
     get_range(s);
     map_to = range_from;
     if ( **s == '>')
@@ -313,7 +313,10 @@ int bf_MapFile(bf_t *bf, const char *map_file_name)
   s = malloc(buf.st_size+1);
   if ( s == NULL )
     return 0;
-  fread(s, buf.st_size, 1, fp);
+  if ( fread(s, buf.st_size, 1, fp) != 1 ) {
+    free(s);
+    return 0;
+  }
   s[buf.st_size] = '\0';
   fclose(fp);
   bf_Map(bf, s);
